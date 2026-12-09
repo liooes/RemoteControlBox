@@ -1,0 +1,26 @@
+<Project>
+
+  <!-- 集中包版本管理（CPM）：版本只在这里改，项目文件只写 PackageReference -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="运行时依赖">
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageVersion Include="System.IO.Ports" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="测试依赖">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+  </ItemGroup>
+
+</Project>

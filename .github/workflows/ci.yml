@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build-test:
+    name: 构建与测试
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 还原
+        run: dotnet restore
+
+      - name: 构建（警告即错误）
+        run: dotnet build -c Release --no-restore
+
+      - name: 单元测试 + 覆盖率
+        run: dotnet test -c Release --no-build --logger "trx;LogFileName=test-results.trx" --collect:"XPlat Code Coverage"
+
+      - name: 上传测试结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: '**/TestResults/**'
+          if-no-files-found: warn
+
+      - name: 发布自包含单文件（界面版）
+        run: >
+          dotnet publish src/Rcb.App/Rcb.App.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o artifacts/win-x64
+
+      - name: 发布自包含单文件（命令行版）
+        run: >
+          dotnet publish src/Rcb.Cli/Rcb.Cli.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o artifacts/cli-win-x64
+
+      - name: 冒烟测试（模拟设备，不需要硬件）
+        run: artifacts/cli-win-x64/rcb.exe demo --count 2 --interval 50
+
+      - name: 上传可执行文件
+        uses: actions/upload-artifact@v4
+        with:
+          name: RemoteControlBox-win-x64
+          path: artifacts/win-x64/
+
+      - name: 上传命令行工具
+        uses: actions/upload-artifact@v4
+        with:
+          name: rcb-cli-win-x64
+          path: artifacts/cli-win-x64/

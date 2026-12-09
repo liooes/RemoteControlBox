@@ -1,0 +1,23 @@
+# 让 git 统一按文本处理源码，避免不同机器换行符造成整文件 diff
+* text=auto
+
+# 明确按二进制处理，防止 git 误判编码
+*.png binary
+*.jpg binary
+*.ico binary
+*.docx binary
+*.xlsx binary
+*.pdf binary
+*.exe binary
+*.pdb binary
+*.dll binary
+
+# 脚本类保持在 Linux/macOS 与 CI 上也能直接执行
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Windows 专用脚本用 CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf

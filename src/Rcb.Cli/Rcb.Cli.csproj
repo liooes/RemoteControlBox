@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Rcb.Cli</RootNamespace>
+    <AssemblyName>rcb</AssemblyName>
+    <Description>远控盒命令行工具：批量读取、写设定值、启停、自检，适合产线批检与脚本调用。</Description>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rcb.Core\Rcb.Core.csproj" />
+    <ProjectReference Include="..\Rcb.Serial\Rcb.Serial.csproj" />
+  </ItemGroup>
+
+</Project>

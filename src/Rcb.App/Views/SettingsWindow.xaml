@@ -1,0 +1,106 @@
+<Window x:Class="Rcb.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置"
+        Height="480" Width="540"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Microsoft YaHei UI"
+        FontSize="13"
+        Background="{StaticResource WindowBackgroundBrush}">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 标定参数 -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="标定参数" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                <TextBlock Text="用于把设备上报的原始值换算成电压/电流，必须与设备实际量程一致。"
+                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="额定电压"
+                               Style="{StaticResource LabelText}" Margin="0,0,12,10" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputBox}" Margin="0,0,8,10"
+                             IsEnabled="{Binding IsUnlocked}"
+                             Text="{Binding RatedVoltageText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="V"
+                               Style="{StaticResource LabelText}" Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="额定电流"
+                               Style="{StaticResource LabelText}" Margin="0,0,12,0" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource InputBox}" Margin="0,0,8,0"
+                             IsEnabled="{Binding IsUnlocked}"
+                             Text="{Binding RatedCurrentText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="A"
+                               Style="{StaticResource LabelText}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 权限 -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="修改权限" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
+                <TextBlock Text="{Binding PasswordHint}"
+                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <PasswordBox Grid.Column="0" Height="32" Padding="8,0" VerticalContentAlignment="Center"
+                                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                 PasswordChanged="OnPasswordChanged" />
+
+                    <Button Grid.Column="1" Content="{Binding UnlockButtonText}" Margin="8,0,0,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding SubmitPasswordCommand}" />
+
+                    <Button Grid.Column="2" Content="重置密码" Margin="8,0,0,0"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ResetPasswordCommand}"
+                            Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 状态提示 -->
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}"
+                   Foreground="{Binding HasError, Converter={StaticResource BoolToBrush}}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibility}}" />
+
+        <!-- 底部按钮 -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="取消" Width="100" Margin="0,0,10,0"
+                    Style="{StaticResource SecondaryButton}"
+                    Command="{Binding CancelCommand}" />
+            <Button Content="保存" Width="120"
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding SaveCommand}" />
+        </StackPanel>
+    </Grid>
+</Window>

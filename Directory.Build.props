@@ -1,0 +1,42 @@
+<Project>
+
+  <!--
+    所有项目共享的编译设置。
+    - Nullable / ImplicitUsings：新代码统一按可空引用类型编写
+    - TreatWarningsAsErrors：把编译器告警当错误，避免"先放着以后再说"
+    - AnalysisMode=Recommended：开启官方推荐的分析器规则（CAxxxx）
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>RemoteControlBox</Product>
+    <Company>绍兴科飝电气</Company>
+    <Version>2.0.0</Version>
+    <NeutralLanguage>zh-Hans</NeutralLanguage>
+    <Authors>liooes</Authors>
+  </PropertyGroup>
+
+  <!--
+    少量与团队习惯冲突的规则在此集中豁免，避免散落在各项目里。
+    - CA1707 下划线命名（协议常量里的语义化成员名不需要遵循）
+    - CA1852 单次使用的类型不必 sealed
+    - CA1812 由 DI 容器实例化的类型看起来"未被使用"
+    - CA1848 要求用 LoggerMessage 源生成器 —— 收益主要在超高频日志，本项目已手工加 IsEnabled 守卫
+    - CA2007 强制 ConfigureAwait —— WPF 层代码里多数是 UI 线程调用，逐个加反而噪音
+    - CA1873 结构化日志参数成本 —— 该规则对枚举装箱、属性访问一律告警，噪音过大
+  -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1707;CA1852;CA1812;CA1848;CA2007;CA1873</NoWarn>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,63 @@
+## 构建产物
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.v11.suo
+
+## Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.vsidx
+*.wsuo
+*.dbmdl
+*.jfm
+*.VC.db
+*.VC.opendb
+.vscode/*
+!.vscode/extensions.json
+*.DotSettings.user
+
+## 测试与覆盖率
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+coverage*.info
+*.coverage
+*.trx
+*.coveragexml
+
+## 安装包与发布物（不要进版本库）
+*.exe
+*.msi
+*.msix
+*.nupkg
+*.snupkg
+!tools/**/*.exe
+Setup/
+
+## 本机配置与日志（含密码哈希、串口选择等）
+appsettings.Local.json
+*.local.json
+*.log
+logs/
+
+## 系统文件
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+## 临时文件
+*.tmp
+*.bak
+*.swp
+*~
