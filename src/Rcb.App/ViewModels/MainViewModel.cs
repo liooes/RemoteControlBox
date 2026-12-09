@@ -26,6 +26,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly ILogger<MainViewModel> _logger;
     private readonly bool _demoMode;
     private readonly SynchronizationContext? _uiContext = SynchronizationContext.Current;
+    private CancellationTokenSource? _toastCts;
 
     [ObservableProperty]
     private string? _selectedPort;
@@ -69,6 +70,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     [ObservableProperty]
     private string _resolutionText = string.Empty;
+
+    /// <summary>轻提示内容。成功类反馈走这条通道，不再弹模态框打断操作。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasToast))]
+    private string? _toastMessage;
+
+    /// <summary>是否正在显示轻提示。</summary>
+    public bool HasToast => !string.IsNullOrEmpty(ToastMessage);
 
     /// <summary>创建主界面 ViewModel。</summary>
     public MainViewModel(
@@ -265,6 +274,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [RelayCommand(CanExecute = nameof(CanControlDevice))]
     private async Task ToggleRunAsync()
     {
+        if (Device.IsBusy)
+        {
+            return;
+        }
+
         var stopping = Device.IsRunning;
 
         await RunDeviceCommandAsync(
@@ -279,20 +293,41 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     /// <summary>切换到稳压模式。</summary>
     [RelayCommand(CanExecute = nameof(CanControlDevice))]
-    private async Task SetVoltageModeAsync() => await RunDeviceCommandAsync(
-        () => _session.SetModeAsync(RegulationMode.Voltage),
-        "切换稳压失败").ConfigureAwait(true);
+    private async Task SetVoltageModeAsync()
+    {
+        if (Device.IsBusy)
+        {
+            return;
+        }
+
+        await RunDeviceCommandAsync(
+            () => _session.SetModeAsync(RegulationMode.Voltage),
+            "切换稳压失败").ConfigureAwait(true);
+    }
 
     /// <summary>切换到稳流模式。</summary>
     [RelayCommand(CanExecute = nameof(CanControlDevice))]
-    private async Task SetCurrentModeAsync() => await RunDeviceCommandAsync(
-        () => _session.SetModeAsync(RegulationMode.Current),
-        "切换稳流失败").ConfigureAwait(true);
+    private async Task SetCurrentModeAsync()
+    {
+        if (Device.IsBusy)
+        {
+            return;
+        }
+
+        await RunDeviceCommandAsync(
+            () => _session.SetModeAsync(RegulationMode.Current),
+            "切换稳流失败").ConfigureAwait(true);
+    }
 
     /// <summary>写入设定电压 / 电流 / 软启动时间。</summary>
     [RelayCommand(CanExecute = nameof(CanWriteSetpoints))]
     private async Task WriteSetpointsAsync()
     {
+        if (Device.IsBusy)
+        {
+            return;
+        }
+
         if (!TryBuildSetpoints(out var voltage, out var current, out var softStart, out var error))
         {
             _dialog.ShowError(error ?? "设定值不合法。");
@@ -323,7 +358,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync() => await _session.DisposeAsync().ConfigureAwait(false);
+    public async ValueTask DisposeAsync()
+    {
+        _toastCts?.Cancel();
+        _toastCts?.Dispose();
+        await _session.DisposeAsync().ConfigureAwait(false);
+    }
 
     partial void OnSetVoltageTextChanged(string value) => RefreshSetpointHint();
 
@@ -331,11 +371,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     partial void OnSoftStartTextChanged(string value) => RefreshSetpointHint();
 
-    private bool CanControlDevice => IsConnected && !Device.IsBusy;
+    // CanExecute 只看"连没连上"，不看 IsBusy：一次串口事务只有几十毫秒，
+    // 若跟着 IsBusy 一起禁用，三个按钮会在每次点击时同时闪一下灰。
+    // 并发点击改由每个命令入口的 IsBusy 早退挡住，视觉上就不会再抖。
+    private bool CanControlDevice => IsConnected;
 
     private bool CanWriteSetpoints =>
         IsConnected
-        && !Device.IsBusy
         && TryBuildSetpoints(out _, out _, out _, out _);
 
     private void NotifyCommandStates()
@@ -388,7 +430,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             await action().ConfigureAwait(true);
             if (successMessage is not null)
             {
-                _dialog.ShowInfo(successMessage, "操作成功");
+                ShowToast(successMessage);
             }
         }
         catch (RcbException ex)
@@ -416,7 +458,36 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         await _session.DisconnectAsync().ConfigureAwait(true);
         IsConnected = false;
         NotifyCommandStates();
-        _dialog.ShowInfo("标定参数已更新，请重新连接设备使其生效。", "提示");
+        ShowToast("标定参数已更新，请重新连接设备生效");
+    }
+
+    /// <summary>
+    /// 显示一条轻提示，2.6 秒后自动消失。连续调用会覆盖上一条并重新计时，
+    /// 失败类信息仍然走模态对话框，保证不会被错过。
+    /// </summary>
+    private void ShowToast(string message)
+    {
+        _toastCts?.Cancel();
+        _toastCts?.Dispose();
+
+        var cts = new CancellationTokenSource();
+        _toastCts = cts;
+        ToastMessage = message;
+        _ = ClearToastLaterAsync(cts.Token);
+    }
+
+    private async Task ClearToastLaterAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(2.6), token).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        ToastMessage = null;
     }
 
     private void LoadFromSettings()

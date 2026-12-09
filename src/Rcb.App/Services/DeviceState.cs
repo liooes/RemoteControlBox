@@ -48,9 +48,11 @@ public sealed partial class DeviceState : ObservableObject
     [NotifyPropertyChangedFor(nameof(RunStateText))]
     private bool _isRunning;
 
+    // 设备不回读控制模式，这个值只代表本机最后一次下发成功的模式；
+    // 初值取稳压（设备上电默认），断开 / 重连都不清空，避免分段控件出现"两个都没选中"的空状态
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ModeText))]
-    private RegulationMode? _mode;
+    private RegulationMode? _mode = RegulationMode.Voltage;
 
     [ObservableProperty]
     private string? _lastError;

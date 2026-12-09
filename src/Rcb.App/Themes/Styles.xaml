@@ -224,6 +224,9 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <!-- 继承默认 Button 样式会带来 1px 深色描边，禁用时会露出黑框，这里显式清掉 -->
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -486,6 +489,10 @@
                             </Border.Background>
                         </Border>
 
+                        <!-- 不可用时换成中性灰底：淡蓝会显得"还在可用"，灰才读得懂是禁用 -->
+                        <Border x:Name="DisabledFill" CornerRadius="16"
+                                Background="{StaticResource DisabledBrush}" Visibility="Collapsed" />
+
                         <Border x:Name="HoverLayer" CornerRadius="16" Background="White" Opacity="0" />
 
                         <Border x:Name="FocusRing"
@@ -568,8 +575,10 @@
                             <Setter TargetName="FocusRing" Property="Opacity" Value="0.7" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Fill" Property="Opacity" Value="0.4" />
-                            <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="#FFFFFF" />
+                            <Setter TargetName="Fill" Property="Opacity" Value="0" />
+                            <Setter TargetName="DisabledFill" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="HoverLayer" Property="Opacity" Value="0" />
+                            <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="{StaticResource TextDisabledBrush}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                         <!-- 运行中：整块底色调到系统红 -->

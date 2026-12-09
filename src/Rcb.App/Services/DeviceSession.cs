@@ -58,7 +58,6 @@ public sealed class DeviceSession : IAsyncDisposable
         polling.Validate();
 
         State.Connection = ConnectionStatus.Connecting;
-        State.Mode = null;
         State.LastError = null;
         State.IsBusy = true;
 
@@ -138,7 +137,6 @@ public sealed class DeviceSession : IAsyncDisposable
         }
 
         State.Connection = ConnectionStatus.Disconnected;
-        State.Mode = null;
         State.LastError = null;
         State.LastUpdated = null;
         State.IsBusy = false;
