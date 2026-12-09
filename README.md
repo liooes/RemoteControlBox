@@ -39,6 +39,9 @@ dotnet run --project src/Rcb.App -- --demo
 dotnet run --project src/Rcb.Cli -- demo
 ```
 
+> 用 Visual Studio 直接双击 `RemoteControlBox.sln` 打开，解决方案里已按 `src` / `tests` 分好两个文件夹。
+> 目标框架是 .NET 10，需要 **VS 2022 17.14 以上或 VS 2026**，并装好 .NET 10 SDK；老版本 VS 会提示"目标框架不受支持"。
+
 ## 3. 命令行版 rcb
 
 产线批检、远程脚本、CI 冒烟都用它：无界面、可管道、可输出 JSON、有明确退出码。
