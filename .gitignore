@@ -63,3 +63,4 @@ $RECYCLE.BIN/
 *.bak
 *.swp
 *~
+docs/_*.png

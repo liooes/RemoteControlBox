@@ -10,6 +10,8 @@
             </ResourceDictionary.MergedDictionaries>
 
             <conv:ConnectionStatusToBrushConverter x:Key="ConnectionStatusToBrush" />
+            <conv:ConnectionStatusToTintBrushConverter x:Key="ConnectionStatusToTintBrush" />
+            <conv:ConnectionStatusToTextBrushConverter x:Key="ConnectionStatusToTextBrush" />
             <conv:StringToVisibilityConverter x:Key="StringToVisibility" />
             <conv:BoolToBrushConverter x:Key="BoolToBrush" />
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />

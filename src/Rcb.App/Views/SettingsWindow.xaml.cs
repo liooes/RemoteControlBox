@@ -1,5 +1,6 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Rcb.App.ViewModels;
 
 namespace Rcb.App.Views;
@@ -41,6 +42,17 @@ public partial class SettingsWindow : Window
     }
 
     private void OnRequestClose(object? sender, bool dialogResult) => DialogResult = dialogResult;
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => DialogResult = false;
+
+    // 无系统标题栏，自己实现拖动（仅左键按下时才拖，避免和内容区的点击冲突）
+    private void OnTitleBarMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left)
+        {
+            DragMove();
+        }
+    }
 
     // PasswordBox 出于安全设计不支持双向绑定，这里显式把值转交给 ViewModel
     private void OnPasswordChanged(object sender, RoutedEventArgs e)

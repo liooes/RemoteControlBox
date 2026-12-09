@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.IO.Ports;
 using System.Collections.ObjectModel;
@@ -55,6 +56,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ConnectButtonText))]
+    [NotifyPropertyChangedFor(nameof(RunButtonText))]
+    [NotifyPropertyChangedFor(nameof(RunButtonGlyph))]
+    [NotifyPropertyChangedFor(nameof(RunButtonIsStop))]
     private bool _isConnected;
 
     [ObservableProperty]
@@ -80,13 +84,17 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _demoMode = options.DemoMode;
         _logger = logger;
 
-        Device.PropertyChanged += (_, _) => NotifyCommandStates();
+        Device.PropertyChanged += OnDevicePropertyChanged;
         LoadFromSettings();
         RefreshPorts();
     }
 
     /// <summary>窗口标题（演示模式下带标注，避免被误当成真机数据）。</summary>
     public string Title => _demoMode ? "远控盒调试工具（演示模式）" : "远控盒调试工具";
+
+    /// <summary>底部显示的版本号。</summary>
+    public string VersionText { get; } =
+        "v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "1.0.0");
 
     /// <summary>
     /// 演示模式：启动后自动连上内置模拟器，写入一组示例设定值并启动输出。
@@ -152,6 +160,21 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     /// <summary>连接按钮文字。</summary>
     public string ConnectButtonText => IsConnected ? "断开连接" : "连接设备";
+
+    /// <summary>启动 / 停止按钮文字（同一个按钮，按当前运行状态切换文案）。</summary>
+    public string RunButtonText => RunButtonIsStop ? "停止输出" : "启动输出";
+
+    /// <summary>启动 / 停止按钮图标（Segoe MDL2：播放 / 停止）。</summary>
+    public string RunButtonGlyph => RunButtonIsStop ? "\uE71A" : "\uE768";
+
+    /// <summary>当前动作是否为"停止"，界面据此把按钮底色在蓝 / 红之间过渡。</summary>
+    public bool RunButtonIsStop => IsConnected && Device.IsRunning;
+
+    /// <summary>设备是否处于稳压模式（分段控件的选中态）。</summary>
+    public bool IsVoltageMode => Device.Mode == RegulationMode.Voltage;
+
+    /// <summary>设备是否处于稳流模式（分段控件的选中态）。</summary>
+    public bool IsCurrentMode => Device.Mode == RegulationMode.Current;
 
     /// <summary>刷新串口列表。</summary>
     [RelayCommand]
@@ -232,17 +255,27 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
     }
 
-    /// <summary>启动设备。</summary>
+    /// <summary>
+    /// 启动 / 停止输出的同一个入口：按设备当前实际运行状态决定是下发启动还是停止。
+    /// </summary>
+    /// <remarks>
+    /// 下发成功后先本地翻转 <see cref="DeviceState.IsRunning"/>，让按钮立刻换文案和颜色；
+    /// 下一次轮询会用设备回读值覆盖它，所以不会长时间和真实状态不一致。
+    /// </remarks>
     [RelayCommand(CanExecute = nameof(CanControlDevice))]
-    private async Task StartAsync() => await RunDeviceCommandAsync(
-        () => _session.StartAsync(),
-        "启动失败").ConfigureAwait(true);
+    private async Task ToggleRunAsync()
+    {
+        var stopping = Device.IsRunning;
 
-    /// <summary>停止设备。</summary>
-    [RelayCommand(CanExecute = nameof(CanControlDevice))]
-    private async Task StopAsync() => await RunDeviceCommandAsync(
-        () => _session.StopAsync(),
-        "停止失败").ConfigureAwait(true);
+        await RunDeviceCommandAsync(
+            () => stopping ? _session.StopAsync() : _session.StartAsync(),
+            stopping ? "停止失败" : "启动失败").ConfigureAwait(true);
+
+        if (Device.Connection == ConnectionStatus.Online)
+        {
+            Device.IsRunning = !stopping;
+        }
+    }
 
     /// <summary>切换到稳压模式。</summary>
     [RelayCommand(CanExecute = nameof(CanControlDevice))]
@@ -320,11 +353,29 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private void RefreshCommands()
     {
-        StartCommand.NotifyCanExecuteChanged();
-        StopCommand.NotifyCanExecuteChanged();
+        ToggleRunCommand.NotifyCanExecuteChanged();
         SetVoltageModeCommand.NotifyCanExecuteChanged();
         SetCurrentModeCommand.NotifyCanExecuteChanged();
         WriteSetpointsCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>设备状态变化：刷新按钮可用性与运行按钮的文案 / 配色。</summary>
+    private void OnDevicePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(DeviceState.IsRunning) or nameof(DeviceState.Connection))
+        {
+            OnPropertyChanged(nameof(RunButtonText));
+            OnPropertyChanged(nameof(RunButtonGlyph));
+            OnPropertyChanged(nameof(RunButtonIsStop));
+        }
+
+        if (e.PropertyName is nameof(DeviceState.Mode) or nameof(DeviceState.Connection))
+        {
+            OnPropertyChanged(nameof(IsVoltageMode));
+            OnPropertyChanged(nameof(IsCurrentMode));
+        }
+
+        NotifyCommandStates();
     }
 
     private async Task RunDeviceCommandAsync(
@@ -353,6 +404,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         finally
         {
             NotifyCommandStates();
+
+            // 命令失败时分段控件可能已经自己翻转了选中态，这里拨回真实状态
+            OnPropertyChanged(nameof(IsVoltageMode));
+            OnPropertyChanged(nameof(IsCurrentMode));
         }
     }
 
