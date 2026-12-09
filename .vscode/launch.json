@@ -1,0 +1,57 @@
+{
+  // 按 F5 时这三个配置会出现在下拉框里；参数与 README 里写的命令一一对应。
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Rcb.App｜界面（演示模式，不用硬件）",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Rcb.App/bin/Debug/net10.0-windows/RemoteControlBox.dll",
+      "args": ["--demo"],
+      "cwd": "${workspaceFolder}/src/Rcb.App/bin/Debug/net10.0-windows",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Rcb.App｜界面（真实串口）",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Rcb.App/bin/Debug/net10.0-windows/RemoteControlBox.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Rcb.App/bin/Debug/net10.0-windows",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Rcb.Cli｜rcb demo（自检脚本）",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Rcb.Cli/bin/Debug/net10.0/rcb.dll",
+      "args": ["demo", "--count", "3", "--interval", "200"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Rcb.Cli｜rcb read（改 --port 再按 F5）",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Rcb.Cli/bin/Debug/net10.0/rcb.dll",
+      "args": ["read", "--port", "COM3", "--verbose"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      // 调试发布版 / 已单独启动的进程：先运行程序，再用这个配置附加
+      "name": "附加到 RemoteControlBox.exe",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "RemoteControlBox"
+    }
+  ]
+}

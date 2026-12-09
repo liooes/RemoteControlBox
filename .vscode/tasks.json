@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "detail": "编译整个解决方案（Debug），F5 之前自动执行",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/RemoteControlBox.sln",
+        "-c",
+        "Debug",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "test",
+      "detail": "跑全部 117 个单元测试",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["test", "${workspaceFolder}/RemoteControlBox.sln", "-c", "Debug"],
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "publish",
+      "detail": "发布界面版自包含单文件到 publish/win-x64",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "publish",
+        "${workspaceFolder}/src/Rcb.App/Rcb.App.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-o",
+        "${workspaceFolder}/publish/win-x64"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

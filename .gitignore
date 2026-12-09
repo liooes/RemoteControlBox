@@ -22,6 +22,8 @@ publish/
 *.VC.opendb
 .vscode/*
 !.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
 *.DotSettings.user
 
 ## 测试与覆盖率
